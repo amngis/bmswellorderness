@@ -100,4 +100,29 @@ theorem step_wellFounded {Base Ctx : Type} {BaseStep : Base → Base → Prop}
   exact ⟨acc_all hBase⟩
 
 end CollapseTerm
+
+/-- The graded hierarchy used for a finite number of formal class atoms.
+At level zero we have the base terms; level n+1 consists of collapse terms whose
+contexts are themselves indexed by level-n terms. This is the syntactic
+counterpart of using Omega_0, Omega_1, ..., Omega_n rather than a single
+uncountable symbol. -/
+abbrev GradedLevel (Base : Type) : Nat → Type
+  | 0 => Base
+  | n + 1 => CollapseTerm (GradedLevel Base n) (GradedLevel Base n)
+
+/-- Forward reduction at each graded collapse level. -/
+def GradedStep {Base : Type} (BaseStep : Base → Base → Prop) :
+    ∀ n, GradedLevel Base n → GradedLevel Base n → Prop
+  | 0 => BaseStep
+  | n + 1 => CollapseTerm.Step (GradedStep BaseStep n)
+
+/-- Every finite graded hierarchy of collapse levels preserves well-foundedness. -/
+theorem gradedStep_wellFounded {Base : Type} {BaseStep : Base → Base → Prop}
+    (hBase : WellFounded (CollapseTerm.BaseTerminates BaseStep)) :
+    ∀ n, WellFounded
+      (fun smaller larger => GradedStep BaseStep n larger smaller)
+  | 0 => hBase
+  | n + 1 =>
+      CollapseTerm.step_wellFounded (gradedStep_wellFounded hBase n)
+
 end BMSWrapper

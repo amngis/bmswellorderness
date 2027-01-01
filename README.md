@@ -8,7 +8,7 @@ Matrix System (BM4), together with the accompanying proof manuscript.
 - `BmsWrapper.lean` and `BmsWrapper/`: Lean sources
 - `paper/proof.tex`: complete natural-language BM4 proof (18 pages)
 - `paper/proof.pdf`: compiled BM4 proof manuscript
-- `paper/pure-combinatorial.tex`: pure combinatorial distinguished-set proof from epsilon_0 to BHO
+- `paper/pure-combinatorial.tex`: pure combinatorial distinguished-set proof from epsilon_0 to BHO, with graded Omega_n row lifting
 - `paper/pure-combinatorial.pdf`: compiled pure-combinatorial backbone
 - `lakefile.toml` and `lake-manifest.json`: pinned dependencies
 
