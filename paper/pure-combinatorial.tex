@@ -695,6 +695,77 @@ BM4 展开公式立即给出
 而 \texttt{gradedStep\_wellFounded} 已经证明任意有限层的这种加入都保持
 良基。因此每一步 BM4 展开都严格下降，任意有限行 BM4 的展开序列必然终止。
 
+
+\section{坏部上下文标签与有限森林}
+
+最后一次简化上述提法：不再另外证明“上下文栈正规形”，而是把整个坏部上下文本身作为
+wrapper 标签。设已经处理完第 $r$ 层。对一个 $(r+1)$ 行数组，按最后一列的最高父列
+$p=P_{m_0}(c)$ 分解
+\[
+  A=G\frown B\frown C.
+\]
+定义坏部上下文标签
+\[
+  \kappa(A)
+  =
+  \bigl(
+    \text{低 \(r\) 行中的坏部块 }B,\ 
+    \Delta_0,\ldots,\Delta_{m_0-1},\
+    \text{祖先判定表 }
+    (p\preceq_k(p+j))_{k<m_0,j<|B|}
+  \bigr).
+\]
+这里 \(B\) 的长度有限，祖先判定表也是有限真值表，因此 \(\kappa(A)\) 是有限组合对象。
+它完整记录了 \(m_0=r\) 时坏部复制所需的全部信息，不依赖展开历史。
+
+把第 $(r+1)$ 行数组递归编码成有限森林。对最后一个区块：
+
+\begin{enumerate}[leftmargin=2em]
+  \item 若最后一列没有父列，则删去它时只消去一个叶子节点；
+  \item 若最高父层 \(m_0<r\)，最高行不参与复制，使用第 \(r\) 层归纳编码，
+        并保留最高行标注作为外层标注；
+  \item 若最高父层 \(m_0=r\)，把从坏根到末列的后缀编码为一个 wrapper 节点，
+        标签为 \(\kappa(A)\)，前缀 \(G\) 递归编码为同一森林中的其余部分。
+\end{enumerate}
+由于每一步都把数组长度严格缩小，这个编码只依赖当前数组，是有限递归定义。
+
+现在展开
+\[
+  A[N]=G\frown B_0\frown B_1\frown\cdots\frown B_N.
+\]
+复制引理 $(C1)$--$(C6)$ 逐项说明：
+
+\begin{itemize}[leftmargin=2em]
+  \item $(C1)$：每个副本内部的祖先关系与 $B_0$ 中相同；
+  \item $(C2)$：好部 $G$ 的祖先关系不变；
+  \item $(C3),(C4)$：副本首列位于正确的低层边界；
+  \item $(C5),(C6)$：跨副本关系只经过相邻首列。
+\end{itemize}
+因此，展开所得有限森林中的每个顶层块，要么是原 wrapper 子森林的严格子森林，
+要么是一个标签在原标签的传递闭包下严格更小的 wrapper。也就是说，恰好满足 Lean 中已经
+证明的严格展开守卫
+\[
+  \mathrm{StrictUnfold}(\prec,U).
+\]
+
+于是无需再构造 Carlson 风格的 \(r\) 个关系，也无需做展开后的全局
+上下文规范化。直接应用已经形式化的定理
+\[
+  \texttt{wrapper\_wellFounded}:
+  \quad
+  \mathrm{WellFounded}(\prec)
+  \longrightarrow
+  \mathrm{StrictUnfold}(\prec,U)
+  \longrightarrow
+  \mathrm{WellFounded}(\text{wrapper reduction}),
+\]
+便得到 BM4 展开的良基性。
+
+标签良基性按行归纳。第 $r$ 层已有良基编码；第 $r+1$ 层的标签由低层坏部块、
+有限增量向量和有限祖先表组成。比较时先比较低层坏部编码，再比较增量向量和祖先表；
+这是对良基类型作有限积/多重集构造，仍由 Dershowitz--Manna 定理给出良基序。
+每增加一行只增加一层有限 wrapper 标签，循环地使用同一个构造即可覆盖任意有限行数。
+
 \begin{thebibliography}{9}
 \bibitem{Carlson}
 T.~J. Carlson, \emph{Elementary Patterns of Resemblance},
