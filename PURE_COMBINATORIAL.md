@@ -158,3 +158,19 @@ distinguished set replaces an ordinal-valued interpretation.
 This closes the general logical step epsilon_0 well-ordering -> BHO
 well-ordering purely syntactically.  It does not by itself close the separate
 BM4-specific translation and the constructive Trio closure core.
+
+
+## Lean bridge added for pure labels
+
+`BmsWrapper/PureLabelTermination.lean` formalizes the downstream half of the
+pure route:
+
+- a label system is any `BM4.LabelSystem r`;
+- the only extra hypothesis is that every initial staircase array admits a
+  stable label;
+- `terminates_of_pureLabelSystem` then proves that every standard expansion
+  sequence with `r` rows reaches the empty array.
+
+The module contains no `Ordinal` or `IsWellFounded.rank`.  Its remaining
+external input is precisely a pure combinatorial construction of a
+`BM4.LabelSystem r` together with stable staircase labels.

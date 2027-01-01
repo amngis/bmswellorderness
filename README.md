@@ -43,6 +43,10 @@ The kernel-checked wrapper proof depends only on the standard Lean axioms
 - `PureCollapse.lean`: constructive finite-iteration collapse theorem. Adding
   symbols whose reducts are all finite iterates of a context preserves
   well-foundedness. This theorem does not depend on any axioms.
+- `PureLabelTermination.lean`: generic combinatorial bridge from any
+  `BM4.LabelSystem` with labels on the initial staircase arrays to
+  termination of every standard BM4 expansion sequence. It contains no
+  ordinal-valued label construction.
 - `BMS.lean`: concrete BM4 columns, parent/ancestor tables, candidate
   selection, and one-step expansion.
 - `Examples.lean`: executable regression examples, including the expanded
