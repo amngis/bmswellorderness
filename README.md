@@ -52,6 +52,8 @@ The kernel-checked wrapper proof depends only on the standard Lean axioms
 - `BM4Context.lean`: concrete bad-part copy contexts and proof that a BM4
   expansion with an existing highest parent is a finite iteration of that
   fixed context.
+- `BM4WrapperBridge.lean`: transports any wrapper forest encoding satisfying
+  `StrictUnfold` to well-foundedness and termination of BM4 expansion.
 - `Examples.lean`: executable regression examples, including the expanded
   form of `(0)` with the three-row matrix
   `(0,0,0)(1,1,1)(2,1,0)(1,1,1)`.
