@@ -6,8 +6,8 @@ Matrix System (BM4), together with the accompanying proof manuscript.
 ## Contents
 
 - `BmsWrapper.lean` and `BmsWrapper/`: Lean sources
-- `paper/proof.tex`: complete proof manuscript
-- `paper/proof.pdf`: compiled manuscript
+- `paper/proof.tex`: complete natural-language proof (17 pages)
+- `paper/proof.pdf`: compiled proof manuscript
 - `lakefile.toml` and `lake-manifest.json`: pinned dependencies
 
 ## Lean project

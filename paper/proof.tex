@@ -3,6 +3,8 @@
 \usepackage[a4paper,margin=2.6cm]{geometry}
 \usepackage{amsmath,amsthm,amssymb,mathtools}
 \usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
 
@@ -19,25 +21,35 @@
 \newcommand{\botp}{\bot}
 \newcommand{\ltri}{\triangleleft}
 \newcommand{\SymR}{\mathcal R}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\forestht}{\operatorname{ht}}
+\newcommand{\Cof}{\operatorname{Cof}}
+\allowdisplaybreaks
 
-\title{Bashicu 矩阵系统的良序性：基于有限层初等反射的证明}
-\author{}
+\title{Bashicu 矩阵系统良序性的完整证明\\[0.4em]
+\large 自然语言论证及 Lean 形式化对应}
+\author{amngis}
 \date{}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-本文给出 BM4（Bashicu Matrix System version 4）展开关系终止性和良基性的完整证明。
-证明分为三部分：BM4 的纯组合复制引理；Carlson 的有限层初等模式结构 $\SymR_N$ 及其有限反射性质；
-以及稳定标签在每次非平凡展开下严格下降的论证。
-证明不使用可容许序数或稳定序数，只使用普通序数上的有限阶 $\Sigma_n$-初等关系。
-文末说明了为什么此前基于“最高层分量独立”和“单根包装器”的纯组合证明不能成立，
-并区分了当前完整证明与仍未完成的纯有限组合路线。
+本文给出 Bashicu 矩阵系统第 4 版（BM4）良序性的完整自然语言证明。
+对任意有限行数 $r$，证明从 BM4 的组合复制引理开始，
+在 Carlson 的有限层初等结构 $\SymR_r$ 中建立连续性、公式刻画、$P7'$ 和任意层有限反射，
+再通过稳定标签的构造证明每次非平凡展开使标签高度严格下降。
+序数的良序性由此推出所有标准数组的展开序列必然终止，以及一步展开关系良基。
+
+证明还完整说明本仓库中由 Lean 内核检查的泛型 wrapper 良基定理，
+并明确区分三层结论：已经核验的全行数 BM4 终止定理、已经核验的 wrapper 定理，
+以及尚待建立的形式翻译守卫。全文只使用普通序数上的有限阶 $\Sigma_n$-初等关系，
+不使用可容许序数或稳定序数。
 \end{abstract}
 
 \tableofcontents
 
+\sloppy
 \section{BM4 的纯组合部分}
 
 \begin{definition}[数组、父列和祖先]
@@ -158,11 +170,27 @@ BM4 的标准对象是由所有 $E_r$ 经有限次展开得到的数组。
 \end{theorem}
 
 \begin{proof}
-按行号 $k$ 和如下依赖顺序作有限归纳：
+这里不能按单一顺序把 $(C4)$ 放在最后又让 $(C5)$ 提前调用它。正确的证明分三个阶段，
+对应上游形式化中的无循环装配。
+
+\emph{第一阶段：$k<m_0$。}
+按
 \[
   (C1)_k\Rightarrow(C3)_k\Rightarrow(C5)_k
-  \Rightarrow(C2)_k\Rightarrow(C6)_k\Rightarrow(C4).
+  \Rightarrow(C2)_k\Rightarrow(C6)_k
 \]
+逐层归纳。由于 $k<m_0$，这一阶段完全不使用 $(C4)$；
+$(C5)_k$ 中需要边界信息的分支在本阶段为空。
+
+\emph{第二阶段：证明边界命题 $(C4)$。}
+若 $m_0=0$，直接由第 $0$ 行的极大性证明 $(C4)$。
+若 $m_0>0$，只使用第一阶段在行 $m_0-1$ 已经得到的
+$(C3)_{m_0-1}$ 与 $(C6)_{m_0-1}$ 证明 $(C4)$。
+
+\emph{第三阶段：处理所有行 $k$。}
+$k<m_0$ 的结论已由第一阶段给出。对 $k\ge m_0$ 按 $k$ 归纳，
+依次证明 $(C1)_k,(C5)_k,(C2)_k,(C6)_k$；
+此时第二阶段已给出 $(C4)$，所以所有边界分支不再有循环依赖。
 
 \emph{$(C1)_k$。}
 $k=0$ 时结构候选就是左侧各列。$k>0$ 时由 $(C1)_{k-1}$ 得到内部结构候选逐一对应。
@@ -190,9 +218,9 @@ $P^{(q)}$ 是目标的严格 $h$-祖先（$h<k$）。
 故 $P^{(q)}\not\prec_k D_j^{(q)}$，于是 $D_j$ 在行 $k$ 不上升。
 又 $P(k)\ge D_j(k)$，否则 $D_j$ 在 $B_0$ 内已有有效结构候选；
 由块内父列引理其直接父列应在 $B_q$ 内，仍矛盾。
-现若 $k\ge m_0$，则 $(C4)$ 给出 $P^{(q)}$ 的所有 $k$-祖先在 $G$，
-不可能包含 $B_a$ 中的父列。
-若 $k<m_0$，重复使用 $(C3)_k$ 得
+在第三阶段处理 $k\ge m_0$ 时，边界命题 $(C4)$ 已在第二阶段证明，
+故 $P^{(q)}$ 的所有 $k$-祖先都在 $G$，不可能包含 $B_a$ 中的父列，直接矛盾。
+第一阶段只处理 $k<m_0$，不会调用这一分支；此时重复使用 $(C3)_k$ 得
 \[
   P^{(0)}\prec_k P^{(1)}\prec_k\cdots\prec_k P^{(q)}.
 \]
@@ -278,22 +306,217 @@ $P^{(q)}$ 的 $m_0$-父列只能在 $G$；更高层祖先亦然。
 (iii) 由(i)作用于严格序。
 \end{proof}
 
+\subsection{\texorpdfstring{连续性 $P4'$、闭包性与公式 $\Phi_m$}{连续性 P4'、闭包性与公式 Phi m}}
+
+下面把 $\le_0$ 与 $\le_{-1}$ 都解释为普通 $\le$，因此 $j\le2$ 时条件
+$v\le_{j-2}\alpha$ 自动成立。
+
+\begin{proposition}[$P4'$：沿无界集合的连续性]
+设 $1\le j\le r$，$y<\alpha$，且 $S\subseteq[y,\alpha)$ 在 $\alpha$ 中无界。
+若每个 $v\in S$ 都满足
+\[
+  y\le_j v,\qquad v\le_{j-2}\alpha,
+\]
+则 $y\le_j\alpha$。
+\end{proposition}
+
+\begin{proof}
+取参数 $\vec p<y$ 和至多含 $j$ 个量词块的公式，比较它在 $y$ 与 $\alpha$ 中的真值。
+没有量词块时，公式由原子图决定，两边一致。
+
+若只有一个量词块，公式形如 $\exists\vec x\,\psi$，其中 $\psi$ 无量词。
+若它由见证 $\vec x<\alpha$ 在 $\alpha$ 中为真，取 $v\in S$ 大于所有见证，
+则 $v$ 中也为真，再由 $y\le_j v$ 得到 $y$ 中为真；反方向由向上保持性得到。
+
+若有至少两个量词块，写成
+\[
+  \exists\vec x\ \neg\ \exists\vec z\ \neg\chi,
+\]
+其中 $\chi$ 至多有 $j-2$ 个量词块。若 $y$ 中以 $\vec x<y$ 为见证为真，
+而 $\alpha$ 中存在 $\vec z$ 使 $\neg\chi$ 成立，取 $v\in S$ 大于所有 $\vec z$。
+因为 $v\le_{j-2}\alpha$，公式 $\neg\chi$ 在 $v$ 与 $\alpha$ 中真值相同，
+所以 $v$ 也满足 $\exists\vec z\,\neg\chi$。
+这个公式至多有 $j-1$ 个量词块，由 $y\le_j v$ 得到它在 $y$ 中为真，矛盾。
+
+反方向类似：若 $\alpha$ 中由 $\vec x<\alpha$ 见证为真，取 $v\in S$ 大于 $\vec x$。
+若 $v$ 中存在 $\vec z$ 使 $\neg\chi$ 成立，由 $v\le_{j-2}\alpha$ 得
+$\alpha$ 中也有 $\neg\chi(\vec p,\vec x,\vec z)$，
+与 $\vec x$ 的见证性质矛盾。因此 $v$ 中为真，由 $y\le_j v$ 得 $y$ 中为真。
+\end{proof}
+
+\begin{proposition}[$P2'$：闭包性]
+设 $1\le m<r$。若
+\[
+  a\le b\le c,\qquad a\le_m b,\qquad b\le_m c,\qquad a\le_{m+1}c,
+\]
+则 $a\le_{m+1}b$。
+\end{proposition}
+
+\begin{proof}
+写一个至多含 $m+1$ 个量词块的公式为 $\exists\vec x\,\neg\psi$，
+其中 $\psi$ 至多有 $m$ 个量词块。若 $a$ 中以 $\vec x<a$ 为见证为真，
+则 $a\models\neg\psi(\vec p,\vec x)$；由 $a\le_m b$ 得 $b\models\neg\psi(\vec p,\vec x)$，
+所以 $b$ 中公式为真。
+
+反之若 $b$ 中以 $\vec x<b$ 为见证为真，由 $b\le_m c$ 得
+$c\models\neg\psi(\vec p,\vec x)$，所以 $c$ 中公式为真，
+再由 $a\le_{m+1}c$ 得 $a$ 中公式为真。
+\end{proof}
+
+\begin{corollary}[顶层之间]
+设 $1\le m\le r$。若
+\[
+  u\le s\le\gamma,\qquad u\le_m\gamma,\qquad s\le_{m-1}\gamma,
+\]
+则 $u\le_m s$。
+\end{corollary}
+
+\begin{proof}
+对 $m$ 归纳。$m=1$ 时就是 $P1$。
+若结论对 $m$ 成立而考虑 $m+1$，则 $u\le_{m+1}\gamma$ 推出
+$u\le_m\gamma$；由 $s\le_m\gamma$ 和归纳假设得到 $u\le_m s$。
+再对 $m$ 使用 $P2'$，取 $a=u,b=s,c=\gamma$，得到 $u\le_{m+1}s$。
+\end{proof}
+
+在 $\gamma$ 中递归定义公式 $\Phi_m(u)$：
+\[
+  \Phi_0(u)=\top,
+\]
+\[
+  \Phi_1(u)=\forall w\ (u\le w\Rightarrow u\le_1 w),
+\]
+\[
+  \Phi_{m+2}(u)
+  =\forall z\ \exists s\
+    \bigl(z<s\ \wedge\ u\le_{m+2}s\ \wedge\ \Phi_m(s)\bigr).
+\]
+同时定义
+\[
+  \Cof_i(\gamma)
+  \iff
+  \forall z<\gamma\ \exists s\
+    \bigl(z<s<\gamma\ \wedge\ s\le_i\gamma\bigr).
+\]
+$\Phi_m$ 表示 $u$ 从结构内部连接到顶端 $\gamma$；$\Cof_i(\gamma)$ 表示
+$\le_i$-前驱在 $\gamma$ 中无界。
+
+\begin{lemma}[A：从 $\Phi_m$ 到 $\le_m$]
+设 $\gamma$ 对后继封闭，$1\le m\le r$，$u<\gamma$。
+若 $\gamma\models\Phi_m(u)$，则 $u\le_m\gamma$。
+\end{lemma}
+
+\begin{proof}
+对 $m$ 归纳。$m=1$ 时，对每个 $w\in[u,\gamma)$ 都有 $u\le_1w$，
+由 $P3$ 得 $u\le_1\gamma$。
+
+设 $m\ge2$，令
+\[
+  S=\{\,s<\gamma:
+    u<s,\ u\le_m s,\ \gamma\models\Phi_{m-2}(s)\,\}.
+\]
+对任意 $z<\gamma$，把 $\Phi_m(u)$ 中的 $z$ 取得大于 $z$ 和 $u$，
+得到的见证 $s$ 就属于 $S$，所以 $S$ 在 $\gamma$ 中无界。
+若 $m\ge3$，由归纳假设每个 $s\in S$ 满足 $s\le_{m-2}\gamma$；
+$m=2$ 时该条件自动成立。应用 $P4'$ 得 $u\le_m\gamma$。
+\end{proof}
+
+\begin{lemma}[B：从 $\le_m$ 到 $\Phi_m$]
+设 $1\le m\le r$，$u<\gamma$，$u\le_m\gamma$，
+并且对所有 $1\le i<m$ 有 $\Cof_i(\gamma)$。
+则 $\gamma\models\Phi_m(u)$。
+\end{lemma}
+
+\begin{proof}
+仍对 $m$ 归纳。$m=1$ 时，若 $u\le w<\gamma$，由 $u\le w\le\gamma$
+和 $u\le_1\gamma$，使用 $P1$ 得 $u\le_1w$。
+
+设 $m\ge2$，取 $z<\gamma$。由 $\Cof_{m-1}(\gamma)$，存在
+\[
+  \max(z,u)<s<\gamma,\qquad s\le_{m-1}\gamma.
+\]
+由前面的推论得 $u\le_m s$。若 $m\ge3$，则 $s\le_{m-2}\gamma$，
+再结合 $i\le m-3$ 的 $\Cof_i(\gamma)$ 和归纳假设，
+得到 $\gamma\models\Phi_{m-2}(s)$；$m=2$ 时 $\Phi_0$ 为真。
+于是这个 $s$ 就是所需见证。
+\end{proof}
+
+Lean 中公式由原子图集合与量词块长度表 $[b_1,\ldots,b_q]$ 表示：
+\[
+  \mathrm{Sig}_\gamma([b_1,\ldots,b_q],\vec p)
+  \iff
+  \exists\vec x_1\ \neg\exists\vec x_2\ \neg\cdots
+  \exists\vec x_q\ \neg\,
+  \bigl(\diag(\vec p,\vec x_1,\ldots,\vec x_q)\in D\bigr).
+\]
+坐标型 Skolem 正规形把各坐标的量词合并到同一块，例如对无量词 $Q_i$，
+\[
+  \bigwedge_{i<s}\bigl(Q_i\vee\exists w\,P_i(w)\bigr)
+  \iff
+  \exists\vec W\bigwedge_{i<s}\bigl(Q_i\vee P_i(W_i)\bigr),
+\]
+\[
+  \bigwedge_{i<s}\bigl(Q_i\vee\exists z\,\forall t\,P_i(z,t)\bigr)
+  \iff
+  \exists\vec Z\,\forall\vec S\bigwedge_{i<s}(Q_i\vee P_i(Z_i,S_i)).
+\]
+对 $d$ 归纳，可以把
+$G(\vec v)\wedge\bigwedge_{i<s}(Q_i(\vec v)\vee\neg\Phi_d(v_{c+i}))$
+划为 $d$ 个长度 $s$ 的量词块。因此
+$\exists u\,(z<u\wedge\Phi_d(u))$ 是 $\Sigma_{d+1}$ 公式，
+而 $\neg\forall z\,\exists u\,(z<u\wedge\Phi_d(u))$ 是其 $\Sigma_{d+2}$ 形式。
+
+\begin{proposition}[$P7'$：前驱在低端无界]
+设 $1\le m<r$，$\alpha<_{m+1}\beta$。则对所有 $1\le i\le m$
+都有 $\Cof_i(\alpha)$。
+\end{proposition}
+
+\begin{proof}
+对 $m$ 归纳。$m=1$ 时就是 $P7$。设 $\alpha<_{m+2}\beta$。
+由基本性质 $\alpha<_{m+1}\beta$，归纳假设已给出 $i\le m$ 时的
+$\Cof_i(\alpha)$。考虑无参数公式
+\[
+  \tau=\forall z\,\exists u\ (z<u\wedge\Phi_m(u)).
+\]
+它的否定是前一段写出的 $\Sigma_{m+2}$ 公式。
+
+首先证明 $\tau$ 在 $\alpha$ 中成立。取 $z<\alpha$，由 $\Cof_m(\alpha)$
+取得 $z<u<\alpha$ 且 $u\le_m\alpha$。由引理 B 得 $\alpha\models\Phi_m(u)$。
+
+其次证明 $\tau$ 在 $\beta$ 中成立。因为 $\neg\tau$ 是无参数
+$\Sigma_{m+2}$ 公式，$\alpha\le_{m+2}\beta$ 说明它在两个结构中真值相同，
+而上一步已说明它在 $\alpha$ 中为假。
+
+再次证明 $\Cof_m(\beta)$。取 $z<\beta$，由上一步取得 $z<u<\beta$ 且
+$\beta\models\Phi_m(u)$。因为 $\alpha<_{m+2}\beta$ 蕴含
+$\alpha<_2\beta$，由 $P6$ 知 $\beta$ 对后继封闭；由引理 A 得
+$u\le_m\beta$。
+
+现在已有 $\alpha\le_{m+1}\beta$ 且 $\Cof_i(\beta)$ 对所有 $i\le m$ 成立，
+由引理 B 得 $\beta\models\Phi_{m+1}(\alpha)$。
+因此带参数 $z<\alpha$ 的 $\Sigma_{m+2}$ 公式
+\[
+  \exists u\ (z<u\wedge\Phi_{m+1}(u))
+\]
+在 $\beta$ 中以 $u=\alpha$ 为见证为真。由 $\alpha\le_{m+2}\beta$
+它在 $\alpha$ 中有见证 $u$，满足 $z<u<\alpha$ 且
+$\alpha\models\Phi_{m+1}(u)$。
+又 $\alpha<_{m+1}\beta$ 蕴含 $\alpha<_1\beta$，由 $P5$ 知 $\alpha$
+对后继封闭，所以引理 A 给出 $u\le_{m+1}\alpha$。
+这就证明 $\Cof_{m+1}(\alpha)$。
+\end{proof}
+
+有限反射条件中的 (d) 由 $P4'$ 得到，
+而“上限 $\beta$ 一侧为真”由上面的顶层推论得到；$n=0$ 的情形直接使用
+$\Sigma_1$ 公式。下面的证明把这些步骤完整展开。
+
 \begin{lemma}[有限反射]
-设 $n<r$，$\alpha\ltri_n\beta$。设
+设 $n<r$，$\alpha\ltri_n\beta$，$X\subset\alpha$ 有限，
+且 $Y=\{y_0<\cdots<y_{s-1}\}\subseteq[\alpha,\beta)$ 非空。
+则存在 $Y'=\{y'_0<\cdots<y'_{s-1}\}$ 满足
 \[
-  X\subset\alpha
-\]
-是有限集，且
-\[
-  Y=\{y_0<\cdots<y_{s-1}\}\subseteq[\alpha,\beta)
-\]
-非空。则存在
-\[
-  Y'=\{y'_0<\cdots<y'_{s-1}\}
-  \qquad
   \max X<y'_0<\cdots<y'_{s-1}<\alpha
 \]
-使得：
+以及
 \begin{align*}
   x\ltri_k y_i&\Longrightarrow x\ltri_k y'_i
     &&(x\in X,\ k<r),\\
@@ -305,24 +528,101 @@ $P^{(q)}$ 的 $m_0$-父列只能在 $G$；更高层祖先亦然。
 \end{lemma}
 
 \begin{proof}
-把这些有限条件合写成一个带参数 $x\in X$ 的公式
+先记一个基本事实。若 $y'_0,\ldots,y'_{s-1}<\alpha$，并且序列
+$(p_0,\ldots,y'_0,\ldots,y'_{s-1})$ 与
+$(p_0,\ldots,y_0,\ldots,y_{s-1})$ 有相同原子图，
+则 $y'_i$ 严格递增且满足前三组条件。
+递增性来自 $y_i\le y_j$ 真值的保持；
+$\max X<y'_0$ 来自 $y_0\le p$ 为假；
+而 $x\ltri_k y_i$、$y_i\ltri_k y_j$ 由原子关系 $\le$ 与 $\le_{k+1}$ 定义，
+所以原子图相同就自动保持它们。
+
+\emph{情形 $n=0$。}
+这时 $\alpha<_1\beta$。公式
 \[
-  \exists u_0\cdots\exists u_{s-1}\,
-  \Phi_X(u_0,\ldots,u_{s-1};\beta).
+  \exists u_0\cdots\exists u_{s-1}\
+  \bigl(\diag(\vec p,\vec u)=\diag(\vec p,\vec y)\bigr)
 \]
-其中 $\Phi_X$ 要求：
-\begin{enumerate}[label=(\alph*),leftmargin=2em]
-  \item $u_0<\cdots<u_{s-1}$，且对所有 $x\in X$ 有 $x<u_0$；
-  \item 对每个成立的 $x\ltri_k y_i$，要求 $x\ltri_k u_i$；
-  \item 对每个成立的 $y_i\ltri_k y_j$，要求 $u_i\ltri_k u_j$；
-  \item 对每个 $m<n$ 和每个成立的 $y_i\ltri_m\beta$，要求 $u_i\ltri_m\alpha$。
-\end{enumerate}
-由于 $n<r$，所有原子关系均属于有限层 $\SymR_r$ 的语言；
-上述有限合取可按最大量词交错层数视为一个 $\Sigma_{n+1}$ 公式。
-在阈值 $\beta$ 中取 $u_i=y_i$，该公式为真。
-由 $\alpha\ltri_n\beta$ 即 $\alpha\le_{n+1}\beta$ 的 $\Sigma_{n+1}$-初等性，
-同一公式在 $\alpha$ 中为真，得到所需的 $y'_i<\alpha$。
-公式中的原子等价给出三组保持条件。
+是 $\Sigma_1$ 公式，在 $\beta$ 中以 $\vec u=\vec y$ 为见证为真。
+由 $\alpha\le_1\beta$ 它在 $\alpha$ 中为真，得到 $y'_i<\alpha$。
+由基本事实得到前三组条件，而 $m<0$ 的第四组条件为空。
+
+以下设 $n\ge1$。对每个 $i<s$ 令
+\[
+  M_i=\{\,m<n:y_i\ltri_m\beta\,\}
+     =\{\,m<n:y_i<_{m+1}\beta\,\}.
+\]
+考虑带参数 $\vec p$ 的句子
+\[
+  \sigma=
+  \exists\vec U\,\forall\vec V\
+  \Bigl(
+    \diag(\vec p,\vec U)=\diag(\vec p,\vec y)
+    \wedge
+    \bigwedge_{i<s}\bigl(
+      U_i\le V_i\wedge\Phi_{n-1}(V_i)
+      \Longrightarrow
+      \bigwedge_{m\in M_i} U_i\le_{m+1}V_i
+    \bigr)
+  \Bigr).
+\]
+这里 $M_i$ 在公式外部固定，只决定包含哪些合取项。
+$\Phi_{n-1}$ 是 $\Pi_{n-1}$，内层合取在 $\forall\vec V$ 下为
+$\Pi_n$，再加上前面的 $\exists\vec U$，整个 $\sigma$ 是
+$\Sigma_{n+1}$ 公式；$n=1$ 时 $\Phi_0$ 为真。
+
+\emph{$\sigma$ 在 $\beta$ 中为真。}
+取见证 $\vec U=\vec y$。原子图条件显然成立。
+取 $\vec V<\beta$，固定 $i<s$，假设
+$y_i\le V_i$、$\beta\models\Phi_{n-1}(V_i)$ 且 $m\in M_i$。
+由 $M_i$ 的定义有 $y_i\le_{m+1}\beta$。
+
+若 $m=0$，则 $V_i<\beta$ 已给出 $V_i\le_0\beta$。
+若 $m\ge1$，则 $n\ge2$。因为 $\alpha<_{n+1}\beta$ 蕴含
+$\alpha<_{n}\beta$，特别地 $\alpha<_2\beta$，由 $P6$ 知
+$\beta$ 对后继封闭；再由引理 A 得 $V_i\le_{n-1}\beta$，
+从而 $V_i\le_m\beta$。
+
+现在有 $y_i\le V_i\le\beta$、$y_i\le_{m+1}\beta$ 和
+$V_i\le_m\beta$。使用顶层推论，层号为 $m+1$，得到
+$y_i\le_{m+1}V_i$。所以 $\beta\models\sigma$。
+
+\emph{在 $\alpha$ 中得到第四组条件。}
+因为 $\alpha\le_{n+1}\beta$ 且参数 $\vec p<\alpha$，
+$\sigma$ 在 $\alpha$ 中也成立。取见证 $\vec y'$，记
+$\vec U=\vec y'$。由原子图等式和前面的基本事实，
+$\vec y'$ 递增并满足前三组条件。
+
+固定 $i<s$ 和 $m\in M_i$，下面证明 $y'_i<_{m+1}\alpha$。
+先构造 $[\max(z,y'_i),\alpha)$ 中满足
+\[
+  \alpha\models\Phi_{n-1}(v),
+  \qquad
+  n\ge2\Rightarrow v\le_{n-1}\alpha
+\]
+的点 $v$，并使这些点在 $\alpha$ 中无界。
+若 $n=1$，取 $v$ 为 $\max(z,y'_i)$ 的后继；
+因为 $\alpha<_1\beta$，由 $P5$ 知 $\alpha$ 对后继封闭，
+而 $\Phi_0$ 自动成立。
+若 $n\ge2$，因为 $\alpha<_{n+1}\beta$ 蕴含 $\alpha<_{n}\beta$，
+由 $P7'$ 可知 $\Cof_l(\alpha)$ 对所有 $l\le n-1$ 成立；
+取任意大且满足 $v\le_{n-1}\alpha$ 的 $v$，
+再由引理 B 得 $\alpha\models\Phi_{n-1}(v)$。
+
+对这样的 $v$，把 $\vec V$ 取为各分量均等于 $v$ 的常值序列。
+由 $y'_i\le v$ 和 $\Phi_{n-1}(v)$，从 $\sigma$ 得到
+\[
+  y'_i\le_{m+1}v.
+\]
+另外，若 $m\le1$，则 $v\le_{m-1}\alpha$ 自动成立；
+若 $m\ge2$，则 $n\ge m+1\ge3$，已有 $v\le_{n-1}\alpha$，
+所以 $v\le_{m-1}\alpha$。
+
+因此这些 $v$ 组成 $[y'_i,\alpha)$ 中无界的集合 $S$，
+每个元素都满足 $y'_i\le_{m+1}v$ 与 $v\le_{m-1}\alpha$。
+在 $P4'$ 中取 $j=m+1$，得到 $y'_i\le_{m+1}\alpha$。
+又 $y'_i<\alpha$，所以 $y'_i<_{m+1}\alpha$。
+这正是第四组条件。
 \end{proof}
 
 \begin{lemma}[任意长全层链]
@@ -338,24 +638,62 @@ $P^{(q)}$ 的 $m_0$-父列只能在 $G$；更高层祖先亦然。
 \end{lemma}
 
 \begin{proof}
-固定 $r$。在结构 $\SymR_r$ 上考虑复杂度不超过 $r+1$ 的有限公式集合。
-对任意 $\gamma<\omega_1$，从一个序数 $>\gamma$ 开始，
-反复把该结构中以当前有限参数为输入的 Skolem 函数值加入；
-因为可数集合的并仍可数，取 $\omega$ 步闭包得到
+固定 $r$。Lean 中每张原子图是有限真值表，公式由有限的原子图集合、
+有限的量词块长度表与参数个数确定，所以全部公式可按自然数编号。
+对 $\gamma<\omega_1$，因为 $\gamma$ 是可数序数，存在满射
+$e:\N\twoheadrightarrow\gamma$，于是任意有限参数元组都可编码为有限自然数元组。
+
+对每一对“公式与参数编号元组”，作如下贡献：
+若该公式在 $\omega_1$ 中为真，取第一个存在量词块的一个见证，
+把所有见证的后继与 $\gamma$ 取最大值；若为假，则贡献 $0$。
+令 $\mathrm{next}(\gamma)$ 为所有贡献的上确界再加 $1$。
+只有可数多个贡献，每个都小于 $\omega_1$；由 $\omega_1$ 的正则性，
+可数个小于 $\omega_1$ 的序数的上确界仍小于 $\omega_1$，因此
 \[
-  \gamma<\operatorname{sk}_r(\gamma)<\omega_1,
+  \gamma<\mathrm{next}(\gamma)<\omega_1.
 \]
-使
+定义
 \[
-  (\SymR_r\upharpoonright \operatorname{sk}_r(\gamma))
-  \preceq_{\Sigma_{r+1}}
-  (\SymR_r\upharpoonright \omega_1)
+  \lambda(\gamma)=\sup_{t<\omega}\mathrm{next}^t(\gamma).
 \]
-（Tarski--Vaught 判别法）。
-递归定义 $c_0=\operatorname{sk}_r(0)$，
-$c_{t+1}=\operatorname{sk}_r(c_t+1)$。则 $c_t<c_{t+1}<\omega_1$。
-任意两个 Skolem 闭包的有限参数都满足相应的 $\Sigma_j$-一致，
-故 $c_i\le_j c_j$ 对所有 $j\le r$ 成立；于是 $c_i\ltri_k c_j$ 对所有 $k<r$ 成立。
+同样有 $\gamma<\lambda(\gamma)<\omega_1$。
+任意有限多个小于 $\lambda(\gamma)$ 的序数都小于某个
+$\mathrm{next}^t(\gamma)$：每个序数有一个足够大的迭代次数，
+再取这些次数的最大值即可。
+
+现在对量词块数归纳，证明每个参数小于 $\lambda(\gamma)$ 的公式在
+$\lambda(\gamma)$ 与 $\omega_1$ 中真值相同。
+没有量词块时，公式由原子图决定。
+设公式为 $\exists\vec x\,\neg\psi$，其中 $\psi$ 少一个量词块。
+若公式在 $\lambda(\gamma)$ 中为真，取见证 $\vec x<\lambda(\gamma)$；
+由归纳假设 $\neg\psi$ 在 $\omega_1$ 中为真，故公式在 $\omega_1$ 中为真。
+
+反之若公式在 $\omega_1$ 中为真，参数元组小于某个
+$\mathrm{next}^t(\gamma)$。按 $\mathrm{next}$ 的定义，
+存在第一块见证 $\vec x<\mathrm{next}^{t+1}(\gamma)$，
+使 $\neg\psi$ 在 $\omega_1$ 中为真。由归纳假设，
+$\neg\psi$ 在 $\lambda(\gamma)$ 中也为真，
+所以公式在 $\lambda(\gamma)$ 中为真。
+
+因此，若 $\gamma,\delta<\omega_1$ 且
+$\lambda(\gamma)<\lambda(\delta)$，任取参数小于
+$\lambda(\gamma)$ 的 $\Sigma_j$ 公式，它在
+$\lambda(\gamma)$ 与 $\omega_1$ 中同值，也在
+$\lambda(\delta)$ 与 $\omega_1$ 中同值，所以
+\[
+  \lambda(\gamma)\le_j\lambda(\delta).
+\]
+再由严格序，只要 $j\ge1$，就有
+$\lambda(\gamma)<_j\lambda(\delta)$，特别地
+$\lambda(\gamma)\ltri_k\lambda(\delta)$ 对所有 $k<r$ 成立。
+
+递归定义
+\[
+  \Lambda_0=\lambda(0),\qquad
+  \Lambda_{t+1}=\lambda(\Lambda_t).
+\]
+因为 $\Lambda_t<\Lambda_{t+1}<\omega_1$，这是严格递增序列，
+且任意两项在所有层上满足 $\ltri_k$。取前 $L$ 项就得到所需全层链；
 取 $i=0,j=1$ 即得种子对。
 \end{proof}
 
@@ -516,7 +854,199 @@ BM4 的一步非平凡展开关系 $R$ 及其严格传递闭包 $R^+$ 都是良�
 $R$-路径，拼接所有路径便得到无限 $R$-下降序列，仍矛盾。
 \end{proof}
 
-\section{关于证明方法的说明}
+\section{本仓库的 wrapper 良基定理}\label{sec:wrapper}
+
+BM4 终止证明通过有限反射直接使用序数标签。本仓库的 Lean 代码另外证明了一个通用结构化定理，
+它把“标签下降”和“良基的子结构递归”包装成 wrapper 归约关系。
+这一节完整描述 Lean 定理 \texttt{wrapper\_wellFounded} 的自然语言证明。
+
+\subsection{有限森林、标签步与严格展开守卫}
+
+定义有限有序森林的类型
+\[
+  F::=\mathtt{nil}\mid \mathtt{cons}(a,C,T),
+\]
+其中 $a$ 是标签，$C$ 是子森林，$T$ 是兄弟尾部。把它读作
+\[
+  \mathtt{nil}=0,\qquad
+  \mathtt{cons}(a,C,T)=P_a(C)+T.
+\]
+森林高度递归定义为
+\[
+  \forestht(\mathtt{nil})=0,\qquad
+  \forestht(\mathtt{cons}(a,C,T))
+  =\max(\forestht(C)+1,\forestht(T)).
+\]
+严格子森林关系包含“取子森林”“取尾部”以及它们的传递闭包。
+
+设 $\prec$ 是标签类型 $\alpha$ 上的良基关系，$U(a,C,V)$ 是一个展开说明。
+定义 wrapper 一步归约 $s\to_U t$，其构造来自四类操作：
+\begin{enumerate}[leftmargin=2em]
+  \item 标签步：若 $b\prec a$，则
+        $\mathtt{cons}(a,C,T)\to\mathtt{cons}(b,C,T)$；
+  \item 子森林上下文：$C\to C'$ 推出
+        $\mathtt{cons}(a,C,T)\to\mathtt{cons}(a,C',T)$；
+  \item 尾部上下文：$T\to T'$ 推出
+        $\mathtt{cons}(a,C,T)\to\mathtt{cons}(a,C,T')$；
+  \item 展开：若 $U(a,C,V)$，则
+        $\mathtt{cons}(a,C,\mathtt{nil})\to V$。
+\end{enumerate}
+标签步从较大标签走向严格较小标签，和良基终止的方向一致。
+
+定义严格展开守卫 $\mathrm{Guard}(U)$：对每次展开
+$U(a,C,V)$，其目标 $V$ 的每个顶层块 $K$ 都属于下列两类之一：
+\begin{itemize}[leftmargin=2em]
+  \item $K$ 是 $C$ 的严格子森林；
+  \item $K=\mathtt{cons}(b,D,\mathtt{nil})$，其中
+        $b$ 是 $a$ 在 $\prec$ 的传递闭包下的严格后代，
+        且 $D=C$ 或 $D$ 是 $C$ 的严格子森林。
+\end{itemize}
+这是 BM4 翻译需要证明的性质；通用定理只以它为假设。
+
+\begin{lemma}[高度不增]
+在严格展开守卫下，每个 wrapper 步 $s\to_U t$ 都满足
+\[
+  \forestht(t)\le\forestht(s).
+\]
+\end{lemma}
+
+\begin{proof}
+标签步不改变任何高度。上下文步骤由结构归纳和 $\max$ 的单调性直接得到。
+对展开步骤，设 $s=\mathtt{cons}(a,C,\mathtt{nil})$，高度为 $\forestht(C)+1$。
+对目标 $V$ 的每个顶层块 $K$，守卫给出：
+若 $K$ 是 $C$ 的严格子森林，则
+$\forestht(K)\le\forestht(C)<\forestht(s)$；
+若 $K=\mathtt{cons}(b,D,\mathtt{nil})$ 且 $D\le C$，
+则 $\forestht(K)=\forestht(D)+1\le\forestht(C)+1=\forestht(s)$。
+目标森林的高度等于所有顶层块高度的最大值，故不超过 $\forestht(s)$。
+\end{proof}
+
+\subsection{节点测度与 Dershowitz--Manna 序}
+
+为了同时处理“结构变小”和“同高度标签下降”，设标签关系 $\prec$
+良基。每个标签 $a$ 有一个序数秩
+\[
+  r(a)=\operatorname{rank}_\prec(a)
+\]
+满足 $b\prec a\Rightarrow r(b)<r(a)$；传递闭包中的每一步也严格降低序数秩。
+
+给森林中的每个节点 $P_a(C)$ 赋二元测度
+\[
+  \mu(a,C)=(\forestht(C)+1,\ r(a))
+  \in \N\times_{\mathrm{lex}}\Ord,
+\]
+其中
+\[
+  (h,r)<(h',r')
+  \iff h<h'\ \text{或}\
+  \bigl(h=h'\ \text{且}\ r<r'\bigr).
+\]
+整个森林的测度定义为所有节点测度的多重集：
+\[
+  M(F)=\sum_{\text{$F$ 中的节点 }P_a(C)}
+        \bigl\{\,(\forestht(C)+1,r(a))\,\bigr\}.
+\]
+
+在多重集上使用 Dershowitz--Manna 序：$M<_D N$ 表示
+可以从 $N$ 中取出一个非空有限子多重集 $Z$，把它替换成有限多重集 $Y$，
+使每个 $y\in Y$ 都严格小于某个 $z\in Z$，其余元素不变。
+等价地，存在 $X,Y,Z$，$Z\ne\varnothing$，使
+\[
+  M=X+Y,\qquad N=X+Z,\qquad
+  \forall y\in Y\ \exists z\in Z\ (y<z).
+\]
+基本序 $(\N\times_{\mathrm{lex}}\Ord,<)$ 良基，
+Mathlib 定理 \texttt{Multiset.wellFounded\_isDershowitzMannaLT}
+保证 Dershowitz--Manna 序 $<_D$ 良基。
+
+\subsection{每一步严格下降}
+
+设 $s\to_U t$ 是 wrapper 步。下面证明
+\[
+  M(t)<_D M(s).
+\]
+
+\emph{标签步。}
+只有根节点的标签由 $a$ 变成 $b$，根对应子森林 $C$ 的高度不变，
+且 $r(b)<r(a)$。所以根测度严格下降，其余节点测度不变。
+取 $Y=\{\text{新根}\}$、$Z=\{\text{旧根}\}$ 即得 $M(t)<_D M(s)$。
+
+\emph{子森林上下文。}
+设 $C\to_U C'$。由归纳假设 $M(C')<_D M(C)$。
+外层根的子森林由 $C$ 变为 $C'$。
+由高度不增，根的新测度 $(h'_C+1,r(a))$ 不超过旧测度
+$(h_C+1,r(a))$。
+如果二者相等，把结论加上根测度作为共同上下文即可；
+如果根测度严格下降，则先替换根、再通过传递性替换子森林多重集，
+最后加上尾部的公共上下文。两种情形都得到 $M(t)<_D M(s)$。
+
+\emph{尾部上下文。}
+根及其子森林不变，只有尾部由 $T$ 变为 $T'$。
+归纳假设给出 $M(T')<_D M(T)$，在两侧并上相同的根和子森林测度即可。
+
+\emph{展开步骤。}
+源是单个 wrapper
+\[
+  s=\mathtt{cons}(a,C,\mathtt{nil}),
+\]
+它只有一个根节点，根测度为
+\[
+  \rho_0=(\forestht(C)+1,r(a)).
+\]
+考虑目标 $V$ 中任意节点 $x$。它属于 $V$ 的某个顶层块 $K$。
+由严格展开守卫分两种情形。
+
+若 $K$ 是 $C$ 的严格子森林，则块中任意节点的树高至多为
+$\forestht(K)\le\forestht(C)<\forestht(C)+1$，所以该节点测度的第一分量严格小于
+$\forestht(C)+1$，因此 $x<\rho_0$。
+
+若 $K=\mathtt{cons}(b,D,\mathtt{nil})$，其中 $r(b)<r(a)$ 且
+$D\le C$（相等或严格子森林）。$K$ 的根测度为
+\[
+  (\forestht(D)+1,r(b))\le(\forestht(C)+1,r(a))=\rho_0,
+\]
+而且若第一分量相等则 $r(b)<r(a)$，所以根测度严格小于 $\rho_0$。
+$D$ 中任意节点的树高至多为 $\forestht(D)\le\forestht(C)<\forestht(C)+1$，
+其测度也严格小于 $\rho_0$。
+
+因此目标森林中的每一个节点测度都严格小于源根测度 $\rho_0$。
+在 Dershowitz--Manna 定义中取
+\[
+  X=\varnothing,\qquad
+  Y=M(V),\qquad
+  Z=M(\mathtt{cons}(a,C,\mathtt{nil}))=\{\rho_0\}.
+\]
+每个 $y\in Y$ 都满足 $y<\rho_0\in Z$，故
+\[
+  M(V)<_D M(\mathtt{cons}(a,C,\mathtt{nil})).
+\]
+
+\subsection{良基性结论}
+
+上面证明了每个 wrapper 步都使测度按良基关系 $<_D$ 严格下降。
+形式化地，映射 $M$ 把归约步拉回到良基的 Dershowitz--Manna 序上。
+按 Lean 的良基关系约定，若写作正向关系
+\[
+  T(s,t)\iff s\to_U t,
+\]
+则需要证明的是反向关系
+\[
+  T^{\mathrm{term}}(s,t)\iff T(t,s)
+\]
+良基；这表示不存在无限正向序列
+$s_0\to s_1\to s_2\to\cdots$。
+因为每步给出 $M(s_{n+1})<_DM(s_n)$，
+无限归约序列会产生无限 $<_D$-下降序列，与多重集定理矛盾。
+
+这正是 Lean 定理 \texttt{wrapper\_wellFounded} 的内容：
+若标签关系 $\prec$ 良基且 $U$ 满足严格展开守卫，则
+\[
+  \operatorname{WellFounded}
+  \bigl(\lambda s\,t.\;
+    \mathtt{WrapperStep}\ t\ s\bigr).
+\]
+
+\section{形式化对应与证明边界}
 
 此前的包装器路线试图用有限森林右上下文直接把良基性组合化，但审计发现两个根本障碍：
 \begin{enumerate}
@@ -532,6 +1062,69 @@ $R$-路径，拼接所有路径便得到无限 $R$-下降序列，仍矛盾。
 只覆盖双行 PSS；要将其推广到任意有限行，并把 \(\Sigma_n\)-初等反射完全替换为
 有限组合原则，仍是独立的研究任务。本文因此给出一个严格闭合的全行数证明，
 但它使用的是序数上的有限层初等关系，不应误称为纯有限组合证明。
+
+\subsection{Lean 文件对应}
+
+\begin{longtable}{p{0.24\linewidth}p{0.34\linewidth}p{0.31\linewidth}}
+\toprule
+数学对象 & Lean 定义或定理 & 文件\\
+\midrule
+\endhead
+数组与列 & \texttt{BMS.Array}, \texttt{BMS.Column} & \texttt{BMS.lean}\\
+父列与祖先 & \texttt{parentAt}, \texttt{ancestorAt} & \texttt{BMS.lean}\\
+BM4 展开 & \texttt{BMS.expand} & \texttt{BMS.lean}\\
+森林与分级层次 & \texttt{Forest}, \texttt{Graded} & \texttt{GradedForest.lean}\\
+严格子森林 & \texttt{Subforest} & \texttt{GradedForest.lean}\\
+子森林良基 & \texttt{Subforest.wellFounded} & \texttt{GradedForest.lean}\\
+wrapper 归约 & \texttt{WrapperStep} & \texttt{Wrapper.lean}\\
+严格展开守卫 & \texttt{StrictUnfold} & \texttt{Wrapper.lean}\\
+高度不增 & \texttt{WrapperStep.height\_le} & \texttt{Wrapper.lean}\\
+wrapper 良基 & \texttt{wrapper\_wellFounded} & \texttt{Wrapper.lean}\\
+BM4 全行数终止 & \texttt{Pat.terminates} & 上游 \texttt{bms-elem-pattern}\\
+终止接口 & \nolinkurl{BMSInterface.BM4Terminates_holds} & \texttt{BMSInterface.lean}\\
+展开回归例 & \texttt{native\_decide} 测试 & \texttt{Examples.lean}\\
+坐标编码 & \texttt{translate} & \texttt{Translation.lean}\\
+\bottomrule
+\end{longtable}
+
+上游 \texttt{bms-elem-pattern} 中与本稿逐项对应的 Lean 定理包括：
+\begin{itemize}[leftmargin=2em]
+  \item $P4'$ 对应 \texttt{elem\_cofinal\_gen}；
+  \item $P2'$ 与顶层推论对应 \texttt{elem\_of\_elem\_top}、
+        \texttt{lev\_of\_lev\_top}、\texttt{lev\_below\_top}；
+  \item $\Phi_m$ 及其双向刻画对应 \texttt{Phi}、
+        \texttt{lev\_of\_phi}、\texttt{phi\_of\_lev}；
+  \item 块状公式对应 \texttt{tnMat}、\texttt{tn\_sig}、
+        \texttt{skolem\_one}、\texttt{skolem\_two}；
+  \item $P7'$ 对应 \texttt{cof\_of\_lab}；
+  \item 任意层有限反射对应 \texttt{reflect\_gen}，
+        $n=0$ 对应 \texttt{reflect\_zero}；
+  \item 复制引理与稳定标签下降对应 \texttt{Bm4/Copy} 与
+        \texttt{Bm4/Label.lean} 中的 \texttt{descent}；
+  \item 终止与良基性对应 \texttt{Pattern/Main.lean} 中的
+        \texttt{terminates} 与 \texttt{StdR\_wf}。
+\end{itemize}
+
+\subsection{三条结论的准确边界}
+
+必须区分三条结论。
+
+第一，BM4 全行数终止与展开关系良基，是已经完整证明并由
+\texttt{bms-elem-pattern} 的 Lean 代码核验的定理。
+本仓库通过 \texttt{BM4Terminates\_holds} 直接引用该定理。
+
+第二，本仓库中的通用 wrapper 良基定理已由 Lean 内核完整检查，
+无 \texttt{sorry}、\texttt{admit} 或自定义公理；它只依赖
+\texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}。
+
+第三，本仓库尚未证明以下两个翻译命题：
+\begin{enumerate}[leftmargin=2em]
+  \item BM4 的合法展开产生的归约满足 \texttt{StrictUnfold}；
+  \item 本仓库的可执行 \texttt{BMS.expand} 与上游规范化 BM4 展开器形式等价。
+\end{enumerate}
+因此不能声称 wrapper 路线已经在不引用上游定理的情况下独立推出了 BM4 终止。
+当前严格成立的结论是：BM4 全行数终止已证明；wrapper 定理已证明；
+两者之间所需的翻译与守卫验证仍是明确写出的后续证明义务。
 
 \begin{thebibliography}{9}
 
@@ -568,6 +1161,12 @@ Koteitan,
 \emph{Yet Another PSS Proof},
 Lean 4 and Isabelle/HOL formalization, 2026.
 \url{https://github.com/koteitan/yet-another-pss-proof}
+
+\bibitem{Mathlib}
+The Mathlib Community,
+\emph{Mathlib4: Dershowitz--Manna Multiset Ordering and Ordinal Ranks},
+Lean 4 mathematical library.
+\url{https://github.com/leanprover-community/mathlib4}
 
 \end{thebibliography}
 
