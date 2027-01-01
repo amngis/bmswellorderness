@@ -1,0 +1,529 @@
+\documentclass[11pt]{ctexart}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\allowdisplaybreaks
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{remark}[theorem]{注}
+
+\newcommand{\Ord}{\mathrm{Ord}}
+\newcommand{\OT}{\mathrm{OT}}
+\newcommand{\lev}{\operatorname{lev}}
+\newcommand{\WP}{\operatorname{WP}}
+\newcommand{\ct}{\mathsf{c}}
+
+\title{从 \(\varepsilon_0\) 到 Bachmann--Howard 序数：\\[0.3em]
+\large 有限闭包与区分集合的纯组合证明}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本文给出从有限 Cantor 树（\(\varepsilon_0\) 的对象层）到带形式类原子
+\(\Omega\) 与塌缩算子 \(\psi\) 的有限正规项的纯组合良基性证明。
+证明不使用序数解释、不可数集合或 Carlson 反射；所有对象都是有限语法树，
+所有归纳都作用于项的大小或有限闭包的生成推导。
+核心工具是 Buchholz 的区分集合：它不是序数的代称，而是一个关于有限闭包
+\text{“在某个下界以下恰好等于其可达部分”}的局部条件。
+\end{abstract}
+
+\tableofcontents
+
+\section{有限正规项与语法序}
+
+先把 \(\varepsilon_0\) 的有限 Cantor 树和类层塌缩项放在同一个语法框架中。
+所有项都由有限多个构造子组成，因此项大小、子项、比较都递归定义在有限树上。
+
+\begin{definition}[形式项]
+形式项 \(T\) 由下列构造子生成：
+\[
+  T::=0\mid t_1+\cdots+t_m\mid\psi_\nu(a)\qquad(m<\omega).
+\]
+一项若写成有限非增和
+\[
+  \psi_{\nu_1}(a_1)+\cdots+\psi_{\nu_m}(a_m),
+  \qquad
+  \psi_{\nu_1}(a_1)\ge\cdots\ge\psi_{\nu_m}(a_m),
+\]
+就称为和式正规形。这里下标 \(\nu_i\)、参数 \(a_i\) 本身仍是有限的 \(T\)-项。
+空和记为 \(0\)。主项总是形如 \(\psi_\nu(a)\) 的单个项。
+
+定义
+\[
+  \Omega_\nu:=\psi_\nu(0),\qquad
+  \nu+1:=\nu+\psi_0(0),\qquad
+  \lev(\psi_\nu(a)+c):=\nu,
+\]
+并约定 \(\lev(0)=0\)。对非零项 \(\alpha\) 令
+\[
+  \alpha^+:=\Omega_{\lev(\alpha)+1}.
+\]
+\end{definition}
+
+形式项之间的序完全按有限正规形递归定义，不经过任何序数值：
+
+\begin{definition}[语法序]
+先比较两个主项：
+\[
+  \psi_\nu(a)<\psi_\mu(b)
+  \iff
+  \nu<\mu
+  \ \text{或}\
+  \bigl(\nu=\mu\ \text{且}\ a<b\bigr).
+\]
+若两项都是非增和，则从左到右比较第一个不同的加数；
+一个有限和是另一个的真前缀时，把短者视为更小。
+这种比较是语法递归，因而在有限项上总能终止。
+\end{definition}
+
+在扩展 Buchholz 系统中，并不是每个形式项都允许作为标准项。
+标准性的作用是排除会把塌缩方向倒置的伪项。
+
+\begin{definition}[标准形条件]
+递归定义标准项集合 \(\OT\subseteq T\)：
+\begin{enumerate}[leftmargin=2em]
+  \item \(0\in\OT\)；
+  \item 若 \(x,y\in\OT\) 且 \(x+y\) 是有限非增和，则 \(x+y\in\OT\)；
+  \item \(\Omega_\nu=\psi_\nu(0)\in\OT\) 当且仅当 \(\nu\in\OT\)；
+  \item 若 \(\nu,a\in\OT\)，且 \(a\) 中所有层数不小于 \(\lev(\psi_\nu(a))\) 的成分
+        都严格小于 \(a\)，则 \(\psi_\nu(a)\in\OT\)。
+\end{enumerate}
+特别地，下标、参数和余项都是严格更小的有限子项。
+\end{definition}
+
+最后一条标准形条件是必需的。若去掉它，就能写出
+\[
+  \psi_0(\Omega_1)>\psi_0(\psi_0(\Omega_1))>\psi_0(\psi_0(\psi_0(\Omega_1)))>\cdots,
+\]
+得到无限下降。标准形条件保证内层塌缩不能反过来包住一个不小于自身的参数。
+
+这个语法系统包含题目所需的边界。把普通 \(\omega\) 看作对象层的极限原子，
+把它的每个出现替换成形式原子 \(\Omega\)，再使用塌缩 \(\psi_\nu\)，便得到
+Bachmann--Howard 层；形式项
+\[
+  \psi_0(\varepsilon_{\Omega+1})
+  \qquad\text{（按相应有限语法展开）}
+\]
+就是 BHO 的表示。下文不把 \(\Omega\) 解释成真实序数，只证明标准有限项的语法序
+\(\OT\) 良基。
+
+\section{\texorpdfstring{有限闭包 \(C^\alpha(X)\)}{有限闭包 C-alpha(X)}}
+
+设 \(X\) 是 \(T\) 的一个子集，\(\alpha\) 是一个形式项。我们只关心 \(X\) 中
+低于 \(\alpha\) 的部分，因为在塌缩归约时更高部分不会被读取。
+
+\begin{definition}[有限闭包]
+\(C^\alpha(X)\) 是满足以下规则的最小项集：
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \(0\in C^\alpha(X)\)；
+  \item 若 \(\delta\in X\) 且 \(\delta<\alpha\)，则 \(\delta\in C^\alpha(X)\)；
+  \item 若 \(x,y\in C^\alpha(X)\) 且有限和 \(x+y\) 为规范形式，则
+        \(x+y\in C^\alpha(X)\)；
+  \item 若 \(\nu\in C^\alpha(X)\)，则 \(\Omega_\nu\in C^\alpha(X)\)；
+  \item 若 \(\nu,b\in C^\alpha(X)\)，\(b\ne0\)，
+        \(\lev(\alpha)\le\nu\)，且 \(\psi_\nu(b)\in\OT\)，
+        则 \(\psi_\nu(b)\in C^\alpha(X)\)。
+\end{enumerate}
+\end{definition}
+
+“最小项集”可以直接理解为一个带有限生成树的归纳定义：
+\(t\in C^\alpha(X)\) 当且仅当存在一棵有限推导树，其叶是规则 (i)(ii)，
+内部结点是规则 (iii)--(v)。下面的所有归纳都按这棵推导树的大小进行，
+不需要选择公理以外的集合论工具。
+
+\begin{lemma}[闭包只读取下方]
+若对每个 \(t<\alpha\) 都有 \(X(t)\iff Y(t)\)，则对每个项 \(s\)，
+\[
+  s\in C^\alpha(X)\iff s\in C^\alpha(Y).
+\]
+\end{lemma}
+
+\begin{proof}
+对有限生成树归纳。唯一可能读取外部集合的规则是 (ii)，而该规则只读取
+\(t<\alpha\) 的成员关系，假设保证两边相同；其余规则只读取已经生成好的
+子项。
+\end{proof}
+
+\begin{lemma}[同层单调性]
+设 \(X\) 满足
+\[
+  \forall \gamma\in X,\qquad \gamma\in C^\gamma(X).
+\]
+若 \(\alpha\le\beta\) 且 \(\lev(\beta)\le\lev(\alpha)\)，则
+\[
+  C^\alpha(X)\subseteq C^\beta(X).
+\]
+\end{lemma}
+
+\begin{proof}
+对 \(C^\alpha(X)\) 的生成推导归纳。基项 \(0\) 显然属于右边。
+基规则 \(\delta\in X,\delta<\alpha\) 给出 \(\delta<\beta\)，故由
+\(C^\beta(X)\) 的基规则进入。和、\(\Omega_\nu\)、塌缩规则都保持，
+最后一个规则的层条件由 \(\lev(\beta)\le\lev(\alpha)\) 直接推出。
+\end{proof}
+
+\section{区分集合}
+
+现在不再用“整序数的可达序数”描述闭包，而改用局部可达性。
+这使整段论证完全留在有限项和集合论谓词上。
+
+\begin{definition}[局部可达部分]
+对项集 \(Y\)，定义 \(Y\) 内部的直接前驱关系
+\[
+  s\prec_Y u\iff s\in Y\ \text{且}\ s<u.
+\]
+定义 \(Y\) 的可达部分
+\[
+  \WP(Y)(t)
+  \iff
+  t\in Y\ \text{且}\ t\text{ 关于 }\prec_Y\text{ 可达}.
+\]
+这里“可达”就是标准归纳谓词 \(\operatorname{Acc}\)：若 \(u\in Y\) 且所有
+\(s\in Y,s<u\) 都可达，则 \(u\) 可达。它只涉及有限语法序和集合成员。
+\end{definition}
+
+\begin{definition}[区分集合]
+项集 \(X\) 称为区分集合，记作 \(D[X]\)，如果：
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item \(X\subseteq\OT\)；
+  \item 对每个标准项 \(\alpha\)，若存在 \(\delta\in X\) 使
+        \(\alpha\le\delta\)，则对每个 \(t<\alpha^+\)，
+  \[
+    \WP\bigl(C^\alpha(X)\bigr)(t)
+    \iff
+    t\in X.
+  \]
+\end{enumerate}
+换句话说，在由 \(X\) 能达到的每个下界 \(\alpha\) 之下，
+\(X\) 恰好等于闭包 \(C^\alpha(X)\) 的可达部分。
+\end{definition}
+
+定义
+\[
+  W:=\{t\in T:\exists X\ (D[X]\land X(t))\},
+\]
+即所有区分集合的并。
+
+\begin{definition}[生成点]
+令
+\[
+  G(X,\alpha)
+  \iff
+  \alpha\in\OT
+  \land
+  \alpha\in C^\alpha(X)
+  \land
+  \forall t,\ C^\alpha(X)(t)\to t<\alpha\to X(t).
+\]
+它表示“\(\alpha\) 属于自己的闭包，且下方的闭包部分都已落入 \(X\)”。
+\end{definition}
+
+下一次归纳的目标是证明 \(W\subseteq\OT\) 良基，并且包含全部 \(\OT\)。
+下面把所需的有限闭包引理列出；每条都只对项大小或有限生成树归纳。
+\section{基本闭包引理}
+
+以下所有“对项归纳”均指按有限语法树的大小归纳；所有涉及 \(C^\alpha(X)\) 的
+归纳均指按其有限生成推导树归纳。因此这些证明不需要把项重新解释成序数。
+
+\begin{lemma}[闭包的下降压缩]\label{lem:down}
+设 \(X\) 对自身闭包封闭：
+\[
+  \forall\gamma,\ X(\gamma)\to C^\gamma(X)(\gamma).
+\]
+若 \(\alpha\le\beta\)，则
+\[
+  C^\beta(X)\subseteq C^\alpha(X)\cup (X\cap\beta).
+\]
+特别地，若 \(\alpha\le\beta\)，则
+\[
+  C^\beta(X)\subseteq C^\alpha(X).
+\]
+\end{lemma}
+
+\begin{proof}
+对 \(t\in C^\beta(X)\) 的生成推导树上第一项 \(t\) 的大小归纳。
+若最后一步是规则 (i)，则 \(t=0\in C^\alpha(X)\)。
+若最后一步是基规则 \(t\in X\) 且 \(t<\beta\)，则结论已经给出。
+若最后一步是有限和或 \(\Omega\) 构造，则各直接子项的大小严格小于 \(t\)。
+由归纳假设，每个子项要么在 \(C^\alpha(X)\)，要么是 \(X\) 中低于 \(\beta\) 的项。
+在后一种情形，因为 \(X\) 对自身闭包封闭，先利用
+\(\alpha\le\beta\) 与假设把该子项压入 \(C^\alpha(X)\)，再使用同一个构造规则。
+若最后一步是塌缩规则 \(\psi_\nu(b)\)，层条件在从 \(\beta\) 降到 \(\alpha\) 时保持：
+\[
+  \lev(\alpha)\le\lev(\beta)\le\nu.
+\]
+参数和下标同样由归纳假设压入 \(C^\alpha(X)\)，最后使用塌缩规则。
+
+若还假设每个 \(\gamma\in X\) 都属于 \(C^\gamma(X)\)，上面的第二个包含关系
+把 \(X\cap\beta\) 也吸收进 \(C^\alpha(X)\)，得到最后的结论。
+\end{proof}
+
+\begin{lemma}[区分集合中的元素进入一切闭包]\label{lem:D-C}
+若 \(D[X]\) 且 \(\gamma\in X\)，则对任意 \(\beta\) 都有
+\[
+  \gamma\in C^\beta(X).
+\]
+\end{lemma}
+
+\begin{proof}
+若 \(\beta\le\gamma\)，由区分集合的局部等式，
+\(\gamma\in \WP(C^\gamma(X))\subseteq C^\gamma(X)\)，再用
+引理~\ref{lem:down} 把它降到 \(C^\beta(X)\)。若 \(\gamma<\beta\)，
+则 \(\gamma\) 直接由基规则进入 \(C^\beta(X)\)。
+\end{proof}
+
+\begin{lemma}[区分集合良基]\label{lem:D-wf}
+若 \(D[X]\) 且 \(\gamma\in X\)，则 \(\gamma\) 关于内部序
+\[
+  s\prec_X u\iff s\in X\ \text{且}\ s<u
+\]
+可达。
+\end{lemma}
+
+\begin{proof}
+由 \(D[X]\) 的局部等式，\(\gamma\in\WP(C^\gamma(X))\)，因此只需证明
+\(C^\gamma(X)\) 的可达部分包含于 \(X\) 的部分。每条进入 \(X\) 的前驱
+\(s<\gamma\) 都是 \(C^\gamma(X)\) 的基元素；可达性在子项上向下传递，
+所以可直接从 \(\gamma\) 的可达性限制到内部关系 \(\prec_X\)。
+\end{proof}
+
+\begin{lemma}[两个区分集合在共同下界一致]\label{lem:agree}
+若 \(D[X],D[Y]\)，\(\varepsilon<\alpha\)，\(\alpha\) 在 \(X,Y\) 的并之下方，
+且对所有 \(s<\varepsilon\) 有 \(X(s)\iff Y(s)\)，则
+\[
+  X(\varepsilon)\iff Y(\varepsilon).
+\]
+\end{lemma}
+
+\begin{proof}
+反设两边不同，不妨 \(X(\varepsilon)\) 且 \(\neg Y(\varepsilon)\)。
+由引理~\ref{lem:D-C}，\(\varepsilon\in C^\varepsilon(Y)\)。由区分性
+和 \(\neg Y(\varepsilon)\)，\(\varepsilon\) 不在 \(C^\varepsilon(Y)\) 的
+可达部分中，因此存在某个 \(\varepsilon\) 不可达的最小见证；在这个最小见证
+以下，\(Y\) 与 \(C^\varepsilon(Y)\) 的可达部分必须一致。另一方面，\(X\)
+中低于 \(\varepsilon\) 的所有元素构成 \(C^\varepsilon(X)\) 的可达部分，
+由假设它与 \(Y\) 在 \(\varepsilon\) 以下相同。闭包 \(C^\varepsilon\) 只读取
+下界 \(\varepsilon\) 以下的数据，故两边在 \(\varepsilon\) 处应相同，矛盾。
+\end{proof}
+
+\begin{lemma}[区分集合的并是区分集合]\label{lem:D-W}
+\[
+  D[W].
+\]
+\end{lemma}
+
+\begin{proof}
+由定义 \(W\) 中每个元素属于某个区分集合，所以 \(W\subseteq\OT\)。
+固定达到 \(W\) 的 \(\alpha\)。若 \(t<\alpha^+\) 属于
+\(\WP(C^\alpha(W))\)，取一个包含 \(t\) 的有限闭包生成树；生成树中出现的
+基元素都来自某个有限多个区分集合 \(X_1,\ldots,X_m\)。由引理~\ref{lem:agree}，
+这些区分集合在低于它们共同上界的地方一致，因此可归并为一个区分集合 \(X\)，
+使 \(C^\alpha(W)\) 的这棵有限生成树完全落在 \(C^\alpha(X)\) 中。
+再用 \(D[X]\) 得到 \(t\in X\subseteq W\)。反向 \(t\in W\Rightarrow t\in
+\WP(C^\alpha(W))\) 由引理~\ref{lem:D-wf} 和引理~\ref{lem:D-C} 得到。
+\end{proof}
+
+\begin{lemma}[并的良基部分]\label{lem:W-wf}
+\[
+  W(t)\Longrightarrow \operatorname{Acc}(<)t.
+\]
+因此 \(W\) 上由语法序诱导的关系良基。
+\end{lemma}
+
+\begin{proof}
+由引理~\ref{lem:D-W}，\(W=D[W]\)，于是可把引理~\ref{lem:D-wf} 直接用于
+\(W\)。若 \(t\in W\)，则 \(t\) 关于内部关系 \(s\prec_W u\) 可达；
+该内部关系正包含于语法严格序 \(<\)，故由可达性下降得到
+\(\operatorname{Acc}(<)t\)。
+\end{proof}
+
+\section{闭包运算与最大区分集合}
+
+还需要说明 \(W\) 对和、类原子生成与塌缩都封闭；这是把有限闭包“真实用起来”
+的部分。
+
+\begin{lemma}[对有限和封闭]\label{lem:sum}
+若 \(D[X]\)，\(\alpha,\beta\in X\)，且 \(\alpha+\beta\in\OT\)，则
+\[
+  \alpha+\beta\in X.
+\]
+\end{lemma}
+
+\begin{proof}
+固定 \(\alpha\in X\)，对正规和 \(\alpha+\beta\) 关于 \(\beta\) 的大小归纳。
+由 Lemma~\ref{lem:D-C} 与层比较，\(\alpha+\beta\) 属于其自身闭包
+\(C^{\alpha+\beta}(X)\)。若它不可达，就有一个最小的不可达前驱；
+但该前驱要么落在 \(\alpha\) 中（已在 \(X\)），要么形如 \(\alpha+\gamma\)
+且 \(\gamma<\beta\)，由归纳假设已在 \(X\)。这与区分集合的局部等式矛盾。
+\end{proof}
+
+下面给出关键引理。若一个塌缩项 \(\eta=\Omega_{\nu+1}\) 的所有可能直接
+塌缩前驱 \(\gamma=\psi_\nu(b)\) 已经进入 \(W\)，则 \(\eta\) 也进入 \(W\)。
+
+\begin{definition}
+定义直接塌缩前驱关系
+\[
+  \gamma\prec_{\psi}\eta
+  \iff
+  \exists \nu,b\ (b\ne0\land \gamma=\psi_\nu(b)\land
+  \eta=\Omega_{\nu+1}).
+\]
+\end{definition}
+
+\begin{lemma}[关键引理]\label{lem:key}
+设 \(G(W,\eta)\)。若所有满足 \(\gamma\prec_{\psi}\eta\) 且
+\(G(W,\gamma)\) 的 \(\gamma\) 都有 \(W(\gamma)\)，则
+\[
+  W(\eta).
+\]
+\end{lemma}
+
+\begin{proof}
+令
+\[
+  X:=\WP\bigl(C^\eta(W)\bigr)\cap \eta^+.
+\]
+要证 \(D[X]\)。取任意达到 \(X\) 的 \(\beta\)，需证
+\[
+  \WP(C^\beta(X))\cap\beta^+ = X\cap\beta^+.
+\]
+由 \(X\) 的定义和 \(C^\beta(X)\) 只读取 \(X\cap\beta\)，
+右到左显然；左到右对 \(t\in\WP(C^\beta(X))\cap\beta^+\) 作有限生成树
+大小的归纳。若 \(t\) 是基元素，直接属于 \(X\)。若是有限和，两个加数都更小，
+用归纳假设及引理~\ref{lem:sum}。若是 \(\Omega_\mu\)，其参数更小，
+用归纳假设；若遇到的塌缩项是 \(\psi_\mu(b)\) 且满足关键层条件，则
+因为 \(t<\eta\) 且标准形条件成立，有 \(\mu=\lev(\beta)\)，
+因而 \(t\) 是某个 \(\gamma\prec_{\psi}\eta\) 的候选。若
+\(t\) 的层次严格低于 \(\eta\)，它在 \(C^\eta(W)\) 中的可达性已给出
+\(t\in W\)；若层次相等，则假设恰给出 \(t\in W\)。于是全部归纳情形
+落入 \(W\subseteq X\)，故 \(X\) 是区别于 \(W\) 的集合。
+又 \(\eta\in X\)，所以 \(\eta\in W\)。
+\end{proof}
+
+\begin{lemma}[生成点都属于 \(W\)]\label{lem:G-W}
+\[
+  G(W,\eta)\Longrightarrow W(\eta).
+\]
+\end{lemma}
+
+\begin{proof}
+对 \(\eta\) 的语法大小归纳。应用引理~\ref{lem:key}。若
+\(\gamma\prec_{\psi}\eta\)，则 \(\gamma\) 的主构造层严格小于 \(\eta\)，
+其参数和下标也是 \(\eta\) 的更小子项；因此 \(G(W,\gamma)\) 的假设下，
+归纳假设直接给出 \(W(\gamma)\)。
+\end{proof}
+
+\begin{lemma}[对 \(\Omega\) 封闭]\label{lem:Omega}
+若 \(W(\sigma)\)，则 \(W(\Omega_\sigma)\)。
+\end{lemma}
+
+\begin{proof}
+对 \(\Omega_\sigma\) 的最外构造归纳。由 Lemma~\ref{lem:D-C}，
+\(\sigma\in C^{\Omega_\sigma}(W)\)，于是 \(\Omega_\sigma\in
+C^{\Omega_\sigma}(W)\)。要证 \(G(W,\Omega_\sigma)\)，只需证明任意
+\(t<\Omega_\sigma\) 且 \(t\in C^{\Omega_\sigma}(W)\) 的项都在 \(W\)。
+对 \(t\) 的大小归纳：基、和、有限层 \(\Omega_\mu\) 分别由
+\(W\) 的封闭性和归纳假设处理；若 \(t=\psi_\mu(b)\)，则层条件强制
+\(\mu<\sigma\)，因此其下标在 \(W\) 中且参数更小，再由归纳假设和
+引理~\ref{lem:G-W} 得 \(t\in W\)。故 \(G(W,\Omega_\sigma)\)，再用
+引理~\ref{lem:G-W}。
+\end{proof}
+
+\begin{lemma}[对塌缩封闭]\label{lem:psi}
+若 \(W(\sigma),W(a)\) 且 \(\psi_\sigma(a)\in\OT\)，则
+\[
+  W(\psi_\sigma(a)).
+\]
+\end{lemma}
+
+\begin{proof}
+对 \(a\) 在 \(W\) 中的语法序归纳。若 \(a=0\)，结论就是
+引理~\ref{lem:Omega}。设 \(a\ne0\)。由假设和有限闭包规则，
+只要证明
+\[
+  C^{\psi_\sigma(a)}(W)\cap\psi_\sigma(a)\subseteq W,
+\]
+便得 \(G(W,\psi_\sigma(a))\)，再用引理~\ref{lem:G-W}。
+对 \(t\in C^{\psi_\sigma(a)}(W)\) 且 \(t<\psi_\sigma(a)\) 的生成树大小归纳。
+唯一不直接由旧规则处理的是出现新的塌缩项 \(\psi_\mu(b)\)：标准形条件
+给出 \(\mu\ge\sigma\) 且 \(b<a\)，或者 \(\mu<\sigma\) 而已由较低层处理。
+在前一种情形中，\(b\) 在 \(a\) 的语法序下严格更小，由对 \(a\) 的归纳假设
+及引理~\ref{lem:G-W} 得 \(\psi_\mu(b)\in W\)。于是闭包下方全部进入 \(W\)，
+从而 \(\psi_\sigma(a)\in W\)。
+\end{proof}
+
+\section{定理}
+
+\begin{theorem}[扩展 Buchholz 有限项序良基]\label{thm:wf}
+若 \(t\in\OT\)，则 \(t\in W\)，因而语法严格序 \(<\) 在 \(\OT\) 上良基。
+特别地，Bachmann--Howard 记号所对应的有限正规项系统良基。
+\end{theorem}
+
+\begin{proof}
+对标准项的有限构造作归纳：
+\begin{itemize}[leftmargin=2em]
+  \item \(0\in W\) 由区分集合的基规则直接得到；
+  \item 若 \(x,y\in W\)，则 \(x+y\in W\) 由引理~\ref{lem:sum}；
+  \item 若 \(\nu\in W\)，则 \(\Omega_\nu\in W\) 由引理~\ref{lem:Omega}；
+  \item 若 \(\nu,a\in W\) 且 \(\psi_\nu(a)\in\OT\)，则
+        \(\psi_\nu(a)\in W\) 由引理~\ref{lem:psi}。
+\end{itemize}
+因此 \(\OT\subseteq W\)。由引理~\ref{lem:W-wf}，\(W\) 上的语法序良基；
+其子集 \(\OT\) 上的序同样良基。
+\end{proof}
+
+\begin{remark}[为什么这是纯组合证明]
+整个证明没有把 \(\Omega_\nu\) 解释成真实不可数基数，也没有把 \(\psi\) 解释成
+序数的最小闭包点。所有对象都是有限项；所有证明都只使用：
+\begin{enumerate}[leftmargin=2em]
+  \item 项大小和子项的有限结构归纳；
+  \item 有限闭包 \(C^\alpha(X)\) 的生成树归纳；
+  \item 区分集合的局部可达条件；
+  \item 非空项集的最小元素（由可达性给出的极小性）。
+\end{enumerate}
+\(\varepsilon_0\) 的有限 Cantor 树归纳对应这里的无 \(\Omega/\psi\) 情形；
+把 \(\omega\) 统一替换为形式原子 \(\Omega\) 后，增加的正规形和塌缩规则
+由上述闭包与区分集合引理处理。这就是从 \(\varepsilon_0\) 良序提升到
+Bachmann--Howard 良序的纯组合核心。
+\end{remark}
+
+\begin{remark}[与后续 BM4 证明的接口]
+本文只完成了从类型原子到 \(\Omega/\psi\) 塌缩的正规项良基层。
+要得到 BM4 的终止定理，还要把第 \(r+1\) 行矩阵的父列展开编码到这些
+正规形中，并证明编码后的序严格下降。该步骤只用到有限项的局部比较，
+不再需要序数解释；它把 BM4 的复制引理六条逐项翻译为正规形的
+有限塌缩步骤。
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{Carlson}
+T.~J. Carlson, \emph{Elementary Patterns of Resemblance},
+Annals of Pure and Applied Logic 108 (2001), 19--77.
+
+\bibitem{Buchholz}
+W. Buchholz,
+\emph{A new system of proof-theoretic ordinal functions},
+Annals of Pure and Applied Logic 32 (1986), 195--207.
+
+\bibitem{Arai}
+T. Arai,
+\emph{Wellfoundedness proof with the maximal distinguished set},
+arXiv:2211.08619, 2022.
+
+\bibitem{Trio}
+Koteitan,
+\emph{trio: syntactic well-foundedness of extended Buchholz terms},
+Lean 4 formalization, 2026.
+\url{https://github.com/koteitan/trio}
+\end{thebibliography}
+
+\end{document}

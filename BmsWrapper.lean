@@ -1,4 +1,5 @@
 import BmsWrapper.GradedForest
+import BmsWrapper.PureCollapse
 import BmsWrapper.Wrapper
 import BmsWrapper.BMSInterface
 import BmsWrapper.BMS

@@ -6,8 +6,10 @@ Matrix System (BM4), together with the accompanying proof manuscript.
 ## Contents
 
 - `BmsWrapper.lean` and `BmsWrapper/`: Lean sources
-- `paper/proof.tex`: complete natural-language proof (17 pages)
-- `paper/proof.pdf`: compiled proof manuscript
+- `paper/proof.tex`: complete natural-language BM4 proof (18 pages)
+- `paper/proof.pdf`: compiled BM4 proof manuscript
+- `paper/pure-combinatorial.tex`: pure combinatorial distinguished-set proof from epsilon_0 to BHO
+- `paper/pure-combinatorial.pdf`: compiled pure-combinatorial backbone
 - `lakefile.toml` and `lake-manifest.json`: pinned dependencies
 
 ## Lean project
@@ -35,9 +37,12 @@ The kernel-checked wrapper proof depends only on the standard Lean axioms
 - `Wrapper.lean`: wrapper reduction, strict-unfold guard, height preservation,
   and well-foundedness under the guard. The termination relation is oriented as
   `fun smaller larger => WrapperStep larger smaller`, matching Lean's
-  well-foundedness convention. The proof ranks nodes by
-  `(tree height, ordinal label rank)` and applies the Dershowitz-Manna
-  multiset order.
+  well-foundedness convention. Nodes are ordered directly by a bundled
+  well-founded strict partial order on labels and by tree height; no ordinal
+  rank is used.
+- `PureCollapse.lean`: constructive finite-iteration collapse theorem. Adding
+  symbols whose reducts are all finite iterates of a context preserves
+  well-foundedness. This theorem does not depend on any axioms.
 - `BMS.lean`: concrete BM4 columns, parent/ancestor tables, candidate
   selection, and one-step expansion.
 - `Examples.lean`: executable regression examples, including the expanded

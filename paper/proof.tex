@@ -924,27 +924,30 @@ $\forestht(K)\le\forestht(C)<\forestht(s)$；
 \subsection{节点测度与 Dershowitz--Manna 序}
 
 为了同时处理“结构变小”和“同高度标签下降”，设标签关系 $\prec$
-良基。每个标签 $a$ 有一个序数秩
+良基。这里不需要把标签映到序数秩。取 $\prec$ 的传递闭包
 \[
-  r(a)=\operatorname{rank}_\prec(a)
+  a\prec^+b
+  \iff
+  \text{存在从 }a\text{ 到 }b\text{ 的非空有限 }\prec\text{-链}.
 \]
-满足 $b\prec a\Rightarrow r(b)<r(a)$；传递闭包中的每一步也严格降低序数秩。
+传递闭包仍是严格关系，并且由良基性良基。在标签集合上定义
+\[
+  a\le_\prec b\iff a=b\ \text{或}\ a\prec^+b.
+\]
+这是一个偏序：自反与传递直接成立；若同时 $a\prec^+b$ 与
+$b\prec^+a$，就会得到无限下降链，违背良基性。
 
-给森林中的每个节点 $P_a(C)$ 赋二元测度
+把携带这个偏序的标签类型记为 $L_\prec$。给森林中的每个节点
+$P_a(C)$ 赋二元测度
 \[
-  \mu(a,C)=(\forestht(C)+1,\ r(a))
-  \in \N\times_{\mathrm{lex}}\Ord,
+  \mu(a,C)=(\forestht(C)+1,\ a)
+  \in \N\times_{\mathrm{lex}}L_\prec,
 \]
-其中
-\[
-  (h,r)<(h',r')
-  \iff h<h'\ \text{或}\
-  \bigl(h=h'\ \text{且}\ r<r'\bigr).
-\]
-整个森林的测度定义为所有节点测度的多重集：
+其中字典序比较第一分量；第一分量相等时，直接按 $L_\prec$ 中的
+良基严格关系比较标签。整个森林的测度定义为所有节点测度的多重集：
 \[
   M(F)=\sum_{\text{$F$ 中的节点 }P_a(C)}
-        \bigl\{\,(\forestht(C)+1,r(a))\,\bigr\}.
+        \{(\forestht(C)+1,a)\}.
 \]
 
 在多重集上使用 Dershowitz--Manna 序：$M<_D N$ 表示
@@ -955,9 +958,11 @@ $\forestht(K)\le\forestht(C)<\forestht(s)$；
   M=X+Y,\qquad N=X+Z,\qquad
   \forall y\in Y\ \exists z\in Z\ (y<z).
 \]
-基本序 $(\N\times_{\mathrm{lex}}\Ord,<)$ 良基，
-Mathlib 定理 \texttt{Multiset.wellFounded\_isDershowitzMannaLT}
-保证 Dershowitz--Manna 序 $<_D$ 良基。
+因为 $\N$ 与 $L_\prec$ 都良基，所以字典序积
+$\N\times_{\mathrm{lex}}L_\prec$ 良基；再由
+\texttt{Multiset.wellFounded\_isDershowitzMannaLT}，
+Dershowitz--Manna 序 $<_D$ 良基。整个论证中只出现了给定的良基关系
+$\prec$、其有限传递闭包和有限多重集，没有使用任何序数。
 
 \subsection{每一步严格下降}
 
@@ -968,7 +973,7 @@ Mathlib 定理 \texttt{Multiset.wellFounded\_isDershowitzMannaLT}
 
 \emph{标签步。}
 只有根节点的标签由 $a$ 变成 $b$，根对应子森林 $C$ 的高度不变，
-且 $r(b)<r(a)$。所以根测度严格下降，其余节点测度不变。
+且 $b\prec^+a$。所以根测度严格下降，其余节点测度不变。
 取 $Y=\{\text{新根}\}$、$Z=\{\text{旧根}\}$ 即得 $M(t)<_D M(s)$。
 
 \emph{子森林上下文。}
@@ -991,7 +996,7 @@ $(h_C+1,r(a))$。
 \]
 它只有一个根节点，根测度为
 \[
-  \rho_0=(\forestht(C)+1,r(a)).
+  \rho_0=(\forestht(C)+1,a).
 \]
 考虑目标 $V$ 中任意节点 $x$。它属于 $V$ 的某个顶层块 $K$。
 由严格展开守卫分两种情形。
@@ -1003,9 +1008,9 @@ $\forestht(C)+1$，因此 $x<\rho_0$。
 若 $K=\mathtt{cons}(b,D,\mathtt{nil})$，其中 $r(b)<r(a)$ 且
 $D\le C$（相等或严格子森林）。$K$ 的根测度为
 \[
-  (\forestht(D)+1,r(b))\le(\forestht(C)+1,r(a))=\rho_0,
+  (\forestht(D)+1,b)\le(\forestht(C)+1,a)=\rho_0,
 \]
-而且若第一分量相等则 $r(b)<r(a)$，所以根测度严格小于 $\rho_0$。
+而且若第一分量相等则 $b\prec^+a$，所以根测度严格小于 $\rho_0$。
 $D$ 中任意节点的树高至多为 $\forestht(D)\le\forestht(C)<\forestht(C)+1$，
 其测度也严格小于 $\rho_0$。
 
@@ -1045,6 +1050,66 @@ $s_0\to s_1\to s_2\to\cdots$。
   \bigl(\lambda s\,t.\;
     \mathtt{WrapperStep}\ t\ s\bigr).
 \]
+
+
+\subsection{有限迭代 collapse 原理}\label{sec:finite-collapse}
+
+上面的节点测度给出通用 wrapper 定理。对固定点规则
+\[
+  \psi(C(\Omega))=
+  \sup_{n<\omega}\psi(C(\cdots\psi(C(\bot))\cdots)),
+\]
+还可以给出一个完全构造性的有限语法定理。设 $B$ 是基础项集合，
+$B\Rightarrow_BB'$ 是基础重写；设 $C$ 是上下文标号。递归定义有限项
+\[
+  T::=\mathtt{atom}(b)\mid\mathtt{ctx}(C,t)\mid\mathtt{limit}(C).
+\]
+固定上下文重复作用
+\[
+  \mathtt{ctx}^0(C,t)=t,\qquad
+  \mathtt{ctx}^{n+1}(C,t)=\mathtt{ctx}(C,\mathtt{ctx}^n(C,t)).
+\]
+一步重写包含三条规则：
+\[
+  b\Rightarrow_Bb'\Longrightarrow \mathtt{atom}(b)\Rightarrow\mathtt{atom}(b'),
+\]
+\[
+  t\Rightarrow t'\Longrightarrow
+  \mathtt{ctx}(C,t)\Rightarrow\mathtt{ctx}(C,t'),
+\]
+以及对任意 \(b\in B\) 和 \(n\in\N\)，
+\[
+  \mathtt{limit}(C)\Rightarrow
+  \mathtt{ctx}^n(C,\mathtt{atom}(b)).
+\]
+最后一条正是 $\psi(C(\Omega))$ 取第 $n$ 个有限近似。
+
+\begin{theorem}[有限迭代保持良基]
+若基础关系 $(B,\Rightarrow_B^T)$ 良基，其中
+$b\Rightarrow_B^Tb'$ 表示正向规则 $b'\Rightarrow_Bb$，
+则由上述三条规则生成的反向终止关系在全部有限 collapse 项上良基。
+\end{theorem}
+
+\begin{proof}
+对有限项的构造作结构归纳，证明每个项都可达。基础项
+$\mathtt{atom}(b)$ 的可达性直接来自基础良基性。
+
+若 $\mathtt{ctx}(C,t)$ 的每个后继都来自
+$\mathtt{ctx}(C,t')\Rightarrow\mathtt{ctx}(C,t)$，
+且 $t'\Rightarrow t$，由归纳假设所有这样的 $t'$ 可达，
+故 $\mathtt{ctx}(C,t)$ 可达。
+
+对 $\mathtt{limit}(C)$，它的所有一步后继都是
+$\mathtt{ctx}^n(C,\mathtt{atom}(b))$。由基础项可达，反复对 $n$
+归纳并使用前一步“外部上下文保持可达”，可知每个有限迭代都可达。
+因此 $\mathtt{limit}(C)$ 的所有直接后继可达，从而它本身可达。
+\end{proof}
+
+这个定理是纯构造性的：在 Lean 中对应的
+\texttt{CollapseTerm.step\_wellFounded} 不依赖任何公理。
+它证明自由地加入 $\Omega$ 和有限迭代 $\psi$ 不会破坏基础系统的良基性；
+要把这个一般定理用于 BM4，还需要下一节所述的矩阵到 collapse 项翻译，
+该翻译尚未完成。
 
 \section{形式化对应与证明边界}
 
