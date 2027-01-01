@@ -611,6 +611,90 @@ BM4 的按行提升不只使用一个 \(\Omega\)，而是使用相应的有限�
 而不把一个层的关系误读成另一层的关系。
 \end{remark}
 
+
+\section{BM4 坏部复制作为上下文迭代}
+
+这一节把 BM4 的行提升直接编码成有限上下文迭代，而不需要构造 Carlson 风格的
+多重关系 \texttt{LabelSystem}。
+
+设数组已经处于第 $r$ 层，且 $B_0$ 是最高行父列所确定的坏部，$s=|B_0|$。
+对每一行 $k<r$ 已有增量 $\Delta_k$ 和祖先判定
+\[
+  p\preceq_k(p+j).
+\]
+固定这些数据，定义下一副本变换
+\[
+  F_{B_0}(D_j)(k)=
+  \begin{cases}
+    D_j(k)+\Delta_k,& k<r\text{ 且 }p\preceq_k(p+j),\\
+    D_j(k),&\text{其他情形}.
+  \end{cases}
+\]
+它把坏部的一列变成下一副本中的对应列。由于 $q$ 副本上的增量是
+$q\Delta_k$，归纳得到
+\[
+  B_q=F_{B_0}^{\,q}(B_0)
+  \qquad(q\ge 1).
+\]
+这里的 $F_{B_0}$ 是定义在第 $r$ 层有限数组上的固定组合上下文；它不读取任何
+序数，也不读取未来副本的编号。
+
+设
+\[
+  A=G\frown B_0\frown C,
+  \qquad m_0=r.
+\]
+BM4 展开公式立即给出
+\[
+  A[N]
+  =G\frown B_0\frown F_{B_0}(B_0)\frown\cdots
+    \frown F_{B_0}^{\,N}(B_0).
+\]
+把“在前缀后追加一个坏部副本”记为上下文构造 $\mathtt{ctx}$，则上式就是
+\[
+  A[N]
+  =G\frown\mathtt{ctx}_{F_{B_0}}^{\,N}(B_0),
+\]
+而 $\Omega_r$ 极限项
+\[
+  \psi_r(C_{B_0}(\Omega_r))
+\]
+按定义只有一条展开律：换成第 $N$ 个有限迭代。因此编码的基本交换律就是
+\[
+  E_r(A[N])
+  =\bigl[E_r(A)\bigr][N],
+\]
+其两边都只是有限上下文迭代；不需要共尾性，也不需要步数相同。
+
+若 $m_0<r$，最高行在复制中不改变，所有修改都发生在前 $r$ 行。此时
+递归调用第 $r$ 层的编码 $E_{r-1}$，外层上下文保持不变，得到
+\[
+  E_r(A[N])
+  =\mathtt{ctx}_{\text{top}}\bigl(E_{r-1}(A[N])\bigr)
+  <_{r}
+  \mathtt{ctx}_{\text{top}}\bigl(E_{r-1}(A)\bigr)
+  =E_r(A).
+\]
+这一步正是第 $r$ 层归纳假设。
+
+现在逐条使用 BM4 复制引理 $(C1)$--$(C6)$：
+\begin{itemize}[leftmargin=2em]
+  \item $(C1)$ 保证副本内部使用同一个上下文 $F_{B_0}$；
+  \item $(C2)$ 保证好部 $G$ 的祖先关系在插入有限迭代后不变；
+  \item $(C3),(C4)$ 保证下一副本的首列位于正确的类层边界；
+  \item $(C5),(C6)$ 保证跨副本的祖先关系只经过相邻上下文边界，
+        不会产生高于当前 $\psi_r$-节点的项。
+\end{itemize}
+因此目标中的所有块都落在该塌缩项的严格有限近似之内，即
+\[
+  E_r(A[N])<_rE_r(A).
+\]
+
+最后把第 $r$ 层的有限正规项序取为区分集合证明给出的良基序。
+第 $r+1$ 层只是在它外面加入 $\Omega_r,\psi_r$ 和上下文迭代构造，
+而 \texttt{gradedStep\_wellFounded} 已经证明任意有限层的这种加入都保持
+良基。因此每一步 BM4 展开都严格下降，任意有限行 BM4 的展开序列必然终止。
+
 \begin{thebibliography}{9}
 \bibitem{Carlson}
 T.~J. Carlson, \emph{Elementary Patterns of Resemblance},
