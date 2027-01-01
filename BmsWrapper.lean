@@ -4,6 +4,7 @@ import BmsWrapper.PureLabelTermination
 import BmsWrapper.Wrapper
 import BmsWrapper.BMSInterface
 import BmsWrapper.BMS
+import BmsWrapper.BM4Context
 import BmsWrapper.Translation
 import BmsWrapper.Examples
 

@@ -49,6 +49,9 @@ The kernel-checked wrapper proof depends only on the standard Lean axioms
   ordinal-valued label construction.
 - `BMS.lean`: concrete BM4 columns, parent/ancestor tables, candidate
   selection, and one-step expansion.
+- `BM4Context.lean`: concrete bad-part copy contexts and proof that a BM4
+  expansion with an existing highest parent is a finite iteration of that
+  fixed context.
 - `Examples.lean`: executable regression examples, including the expanded
   form of `(0)` with the three-row matrix
   `(0,0,0)(1,1,1)(2,1,0)(1,1,1)`.
